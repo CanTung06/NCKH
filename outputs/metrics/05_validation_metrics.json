@@ -1,0 +1,59 @@
+{
+  "model": "TF-IDF + Multinomial Naive Bayes",
+  "threshold": 0.5,
+  "alpha": 1.0,
+  "train_rows": 17466,
+  "validation_rows": 3743,
+  "tfidf": {
+    "ngram_range": [
+      1,
+      2
+    ],
+    "sublinear_tf": true,
+    "min_df": 2,
+    "lowercase": true
+  },
+  "accuracy": 0.9647341704515094,
+  "precision_scam": 0.9908647990255786,
+  "recall_scam": 0.9329128440366973,
+  "f1_scam": 0.961015948021264,
+  "auc_roc": 0.9883463807591869,
+  "pr_auc": 0.9904191839129443,
+  "confusion_matrix_labels_0_1": [
+    [
+      1984,
+      15
+    ],
+    [
+      117,
+      1627
+    ]
+  ],
+  "classification_report": {
+    "legitimate": {
+      "precision": 0.9443122322703474,
+      "recall": 0.992496248124062,
+      "f1-score": 0.9678048780487805,
+      "support": 1999.0
+    },
+    "scam": {
+      "precision": 0.9908647990255786,
+      "recall": 0.9329128440366973,
+      "f1-score": 0.961015948021264,
+      "support": 1744.0
+    },
+    "accuracy": 0.9647341704515094,
+    "macro avg": {
+      "precision": 0.967588515647963,
+      "recall": 0.9627045460803796,
+      "f1-score": 0.9644104130350222,
+      "support": 3743.0
+    },
+    "weighted avg": {
+      "precision": 0.9660027683165999,
+      "recall": 0.9647341704515094,
+      "f1-score": 0.9646416683325132,
+      "support": 3743.0
+    }
+  }
+}

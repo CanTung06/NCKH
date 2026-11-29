@@ -1,0 +1,17 @@
+Classification report | TF-IDF + Multinomial Naive Bayes (validation) | threshold=0.50000000
+              precision    recall  f1-score   support
+
+      Normal       0.94      0.99      0.97      1999
+     Anomaly       0.99      0.93      0.96      1744
+
+    accuracy                           0.96      3743
+   macro avg       0.97      0.96      0.96      3743
+weighted avg       0.97      0.96      0.96      3743
+
+Confusion matrix (rows=true, columns=predicted; Normal, Anomaly):
+             Normal  Anomaly
+Normal         1984       15
+Anomaly         117     1627
+
+AUC-ROC: 0.9883
+PR-AUC: 0.9904

@@ -1,0 +1,17 @@
+Classification report | TF-IDF + Logistic Regression (validation) | threshold=0.50000000
+              precision    recall  f1-score   support
+
+      Normal       0.99      1.00      0.99      1999
+     Anomaly       1.00      0.99      0.99      1744
+
+    accuracy                           0.99      3743
+   macro avg       0.99      0.99      0.99      3743
+weighted avg       0.99      0.99      0.99      3743
+
+Confusion matrix (rows=true, columns=predicted; Normal, Anomaly):
+             Normal  Anomaly
+Normal         1995        4
+Anomaly          26     1718
+
+AUC-ROC: 0.9991
+PR-AUC: 0.9991

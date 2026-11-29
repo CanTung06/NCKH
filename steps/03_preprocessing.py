@@ -1,38 +1,30 @@
-"""Làm sạch nhẹ, khử trùng lặp và chia dữ liệu scam SMS.
+"""Tiền xử lý nhẹ, khử duplicate và chia dataset scam SMS.
 
 Mặc định đọc ``data/processed/dataset.csv`` và ghi các kết quả vào
-``data/processed/preprocessed/``. Văn bản gốc được chuẩn hóa Unicode NFC,
+``data/processed/``. Văn bản gốc được chuẩn hóa Unicode NFC,
 gộp khoảng trắng; nội dung vẫn giữ dấu, chữ hoa/thường, dấu câu, URL và số.
 """
 
 from __future__ import annotations
 
 import argparse
-import re
-import unicodedata
 from pathlib import Path
+import sys
 
 import pandas as pd
 from sklearn.model_selection import train_test_split
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_INPUT = PROJECT_ROOT / "data" / "processed" / "dataset.csv"
-DEFAULT_OUTPUT_DIR = PROJECT_ROOT / "data" / "processed" / "preprocessed"
-LABEL_NAMES = {0: "legitimate", 1: "scam"}
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
 
+from utils import config as C
+from utils.common import duplicate_key, normalize_text
 
-def normalize_text(value: object) -> str:
-    """Chuẩn hóa văn bản nhẹ, không xóa dấu câu, chữ số, URL hoặc dấu tiếng Việt."""
-    if pd.isna(value):
-        return ""
-    text = unicodedata.normalize("NFC", str(value))
-    return re.sub(r"\s+", " ", text).strip()
-
-
-def duplicate_key(value: object) -> str:
-    """Tạo khóa trùng lặp không phân biệt chữ hoa/thường và khoảng trắng."""
-    return normalize_text(value).casefold()
+DEFAULT_INPUT = C.PROCESSED_DATA_DIR / "dataset.csv"
+DEFAULT_OUTPUT_DIR = C.PROCESSED_DATA_DIR
+LABEL_NAMES = C.LABEL_NAMES
 
 
 def load_dataset(path: Path) -> pd.DataFrame:
@@ -53,7 +45,7 @@ def load_dataset(path: Path) -> pd.DataFrame:
         raise ValueError(f"Nhãn phải là 0 (legitimate) hoặc 1 (scam); giá trị lạ: {found}")
     df["label"] = labels.astype("int64")
 
-    # Không âm thầm xóa dòng thiếu text; báo lỗi để người dùng có thể rà soát.
+# Không tự ý xóa dòng thiếu text; báo lỗi để người dùng có thể rà soát.
     df["text"] = df["text"].map(normalize_text)
     empty_text = df["text"].eq("")
     if empty_text.any():

@@ -50,7 +50,7 @@ Người dùng dán tin nhắn
 └─────────┬────────────┘
           ▼
 ┌───────────────────────────────────────────────┐
-│ Pipeline suy luận (src/infer.py)               │
+│ Pipeline suy luận (steps/infer.py)              │
 │ 1) Tiền xử lý: NFC, bỏ ký tự ẩn, tách từ       │
 │ 2) Mô hình PhoBERT đã fine-tune                │
 │    ├─ Head 1: scam / không scam (+ độ tin)     │
@@ -225,7 +225,7 @@ python -c "import torch; print(torch.cuda.get_device_name(0))"
 
 ### GĐ1 — Hợp nhất dữ liệu thành 1 file chuẩn + chia tách (2–3 buổi)
 
-**Việc cần làm** — viết `src/prepare_data.py` (cấu trúc repo xem mục 6):
+**Việc cần làm** — viết `steps/prepare_data.py` (cấu trúc repo xem mục 6):
 
 1. Đọc 3 file CSV (đều `encoding="utf-8-sig"`).
 2. Tạo cột key chuẩn hóa: `key = " ".join(text.split()).lower()`.
@@ -281,7 +281,7 @@ va, te = train_test_split(tmp, test_size=0.50, stratify=tmp["is_scam"], random_s
 
 **Vì sao phải làm baseline dù muốn dùng AI hiện đại ngay**: baseline (i) cho con số sàn để biết transformer đáng tiền không, (ii) chạy nhanh để thử ý tưởng tiền xử lý, (iii) là điểm so sánh bắt buộc trong báo cáo NCKH.
 
-**Việc cần làm** — viết `src/train_baseline.py`:
+**Việc cần làm** — viết `steps/train_baseline.py`:
 
 ```python
 import pandas as pd
@@ -328,7 +328,7 @@ Thử nghiệm có kiểm soát (đổi MỖI lần 1 thứ, ghi bảng `results
 | `xlm-roberta-base` | không cần | ~1.1GB | Chống lỗi chính tả / vòng tránh từ tốt hơn |
 | `distilbert-base-multilingual-cased` | không cần | ~0.7GB | Nhẹ, nhanh, đủ dùng |
 
-**Việc cần làm** — viết `src/train_phobert.py`:
+**Việc cần làm** — viết `steps/train_phobert.py`:
 
 ```python
 import pandas as pd
@@ -381,7 +381,7 @@ Trainer(model=model, args=args, train_dataset=tr_ds, eval_dataset=va_ds,
 
 ### GĐ4 — Đánh giá sâu + phân tích lỗi (3–4 buổi)
 
-**Việc cần làm** — viết `src/evaluate.py`:
+**Việc cần làm** — viết `steps/evaluate.py`:
 1. Đánh giá trên **test** (chỉ chạm 1 lần cuối — không chỉnh gì sau khi nhìn kết quả test).
 2. Confusion matrix (heatmap seaborn) + `classification_report` đầy đủ.
 3. Precision–Recall curve → **chọn ngưỡng** theo mục 3.2 (ưu tiên Recall scam ≥ 0,97).
@@ -405,7 +405,7 @@ Chọn **MỘT** trong 2 hướng (ít thời gian → chọn A):
 
 **Hướng B — Multi-task 1 model (học thuật hơn)**: 1 backbone + 3 đầu ra (binary + category + risk), loss = w1·L1 + w2·L2 + w3·L3. Viết thành "điểm mới" trong báo cáo; khó hơn, dễ sai số.
 
-**Sản phẩm**: `src/infer.py` — hàm duy nhất:
+**Sản phẩm**: `steps/infer.py` — hàm duy nhất:
 
 ```python
 def predict(text: str) -> dict:

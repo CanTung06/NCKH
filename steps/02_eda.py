@@ -1,26 +1,23 @@
 from pathlib import Path
-import re
-import unicodedata
+import sys
 
 import pandas as pd
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
-DATA_DIR = PROJECT_ROOT / "data" / "processed"
-OUTPUT_DIR = PROJECT_ROOT / "outputs" / "eda"
-EXPECTED_LABELS = {0, 1}  # 0 = legitimate, 1 = scam (per 01_merge_file.py)
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
+from utils import config as C
+from utils.common import normalize_text
+
+DATA_DIR = C.PROCESSED_DATA_DIR
+OUTPUT_DIR = C.FIGURES_DIR
+EXPECTED_LABELS = set(C.LABEL_NAMES)
 
 
 def section(title: str) -> None:
     print(f"\n{'=' * 12} {title} {'=' * 12}")
-
-
-def normalize_text(value: object) -> str:
-    """Normalize text for duplicate checks without changing source data."""
-    if pd.isna(value):
-        return ""
-    value = unicodedata.normalize("NFC", str(value)).lower()
-    return re.sub(r"\s+", " ", value).strip()
 
 
 def find_column(columns, candidates):
@@ -51,7 +48,7 @@ def inspect_files() -> list[Path]:
 
 
 def load_csv(path: Path) -> pd.DataFrame:
-    # utf-8-sig handles both UTF-8 and files exported with a BOM.
+    # Encoding utf-8-sig đọc được cả UTF-8 thường và file có BOM.
     try:
         return pd.read_csv(path, encoding="utf-8-sig", low_memory=False)
     except UnicodeDecodeError:
@@ -76,7 +73,8 @@ def inspect_dataset(path: Path, df: pd.DataFrame) -> None:
         word_lengths = text.str.split().str.len()
         print(f"\nCột nội dung: {text_col}")
         print(f"Nội dung rỗng: {(text.str.strip() == '').sum():,}")
-        print(f"Trùng nội dung chuẩn hóa: {text.map(normalize_text).duplicated().sum():,}")
+        normalized_text = text.map(lambda value: normalize_text(value, lowercase=True))
+        print(f"Trùng nội dung chuẩn hóa: {normalized_text.duplicated().sum():,}")
         print("Độ dài ký tự (mô tả):\n", char_lengths.describe(
             percentiles=[0.25, 0.5, 0.75, 0.95]
         ).round(2).to_string())
@@ -122,7 +120,7 @@ def inspect_labels(df: pd.DataFrame, label_col, text_col) -> None:
 
     if text_col is None:
         return
-    text = df[text_col].fillna("").map(normalize_text)
+    text = df[text_col].fillna("").map(lambda value: normalize_text(value, lowercase=True))
     labeled = pd.DataFrame({"text_key": text, "label_key": normalized.reindex(present.index)})
     labeled = labeled[labeled["text_key"].ne("")]
     conflicts = labeled.groupby("text_key")["label_key"].nunique()
@@ -136,7 +134,7 @@ def inspect_labels(df: pd.DataFrame, label_col, text_col) -> None:
 
 
 def make_charts(df: pd.DataFrame, stem: str, text_col, label_col) -> None:
-    """Save useful plots when matplotlib is installed; keep console EDA usable without it."""
+    """Lưu plot nếu đã cài matplotlib; phần thống kê trên console vẫn chạy khi thiếu thư viện."""
     try:
         import matplotlib.pyplot as plt
     except ImportError:
@@ -151,7 +149,7 @@ def make_charts(df: pd.DataFrame, stem: str, text_col, label_col) -> None:
         ax.set(title="Phân bố nhãn", xlabel="Nhãn", ylabel="Số dòng")
         plt.xticks(rotation=30, ha="right")
         plt.tight_layout()
-        out = OUTPUT_DIR / f"{stem}_label_distribution.png"
+        out = OUTPUT_DIR / f"02_{stem}_label_distribution.png"
         plt.savefig(out, dpi=150)
         plt.close()
         created.append(out.name)
@@ -164,7 +162,7 @@ def make_charts(df: pd.DataFrame, stem: str, text_col, label_col) -> None:
         plt.xlabel("Số ký tự")
         plt.ylabel("Số dòng")
         plt.tight_layout()
-        out = OUTPUT_DIR / f"{stem}_text_length.png"
+        out = OUTPUT_DIR / f"02_{stem}_text_length.png"
         plt.savefig(out, dpi=150)
         plt.close()
         created.append(out.name)
