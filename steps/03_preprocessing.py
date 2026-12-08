@@ -110,16 +110,14 @@ def main() -> None:
     train, validation, test = split_dataset(df, args.test_size, args.val_size, args.seed)
 
     args.output_dir.mkdir(parents=True, exist_ok=True)
-    combined = pd.concat([train, validation, test], ignore_index=True)
-    combined.to_csv(args.output_dir / "dataset_preprocessed.csv", index=False, encoding="utf-8-sig")
     train.to_csv(args.output_dir / "train.csv", index=False, encoding="utf-8-sig")
     validation.to_csv(args.output_dir / "validation.csv", index=False, encoding="utf-8-sig")
     test.to_csv(args.output_dir / "test.csv", index=False, encoding="utf-8-sig")
 
-    print(f"Tổng sau khử trùng lặp: {len(combined):,} dòng")
+    print(f"Tổng sau khử trùng lặp: {len(df):,} dòng")
     print(f"Đã lưu kết quả tại: {args.output_dir}")
     for name, part in (("train", train), ("validation", validation), ("test", test)):
-        print(f"\n{name}: {len(part):,} dòng ({len(part) / len(combined):.1%})")
+        print(f"\n{name}: {len(part):,} dòng ({len(part) / len(df):.1%})")
         print(part["label"].map(LABEL_NAMES).value_counts().to_string())
 
 

@@ -12,6 +12,7 @@ from utils import config as C
 from utils.common import normalize_text
 
 DATA_DIR = C.PROCESSED_DATA_DIR
+DATASET_PATH = DATA_DIR / "dataset.csv"
 OUTPUT_DIR = C.FIGURES_DIR
 EXPECTED_LABELS = set(C.LABEL_NAMES)
 
@@ -29,22 +30,13 @@ def find_column(columns, candidates):
 
 
 def inspect_files() -> list[Path]:
-    section("1. Dataset trong data/processed")
-    if not DATA_DIR.exists():
-        print(f"Không tìm thấy thư mục: {DATA_DIR}")
+    section("1. Dataset dùng cho EDA")
+    if not DATASET_PATH.is_file():
+        print(f"Không tìm thấy file dataset đã gộp: {DATASET_PATH}")
         return []
 
-    files = sorted(path for path in DATA_DIR.iterdir() if path.is_file())
-    if not files:
-        print(f"Thư mục rỗng: {DATA_DIR}")
-        return []
-
-    for path in files:
-        print(f"- {path.name}: {path.stat().st_size:,} bytes")
-    csv_files = [path for path in files if path.suffix.lower() == ".csv"]
-    if len(csv_files) != len(files):
-        print("Lưu ý: thư mục có file không phải CSV; script chỉ đọc CSV.")
-    return csv_files
+    print(f"- {DATASET_PATH.name}: {DATASET_PATH.stat().st_size:,} bytes")
+    return [DATASET_PATH]
 
 
 def load_csv(path: Path) -> pd.DataFrame:

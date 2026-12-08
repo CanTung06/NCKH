@@ -21,7 +21,7 @@ STEPS = [
     ("01", PROJECT_ROOT / "steps" / "01_merge_file.py"),
     ("02", PROJECT_ROOT / "steps" / "02_eda.py"),
     ("03", PROJECT_ROOT / "steps" / "03_preprocessing.py"),
-    ("04", PROJECT_ROOT / "steps" / "04_train_tfidf.py"),
+    ("04", PROJECT_ROOT / "steps" / "04_train_logistic.py"),
     ("05", PROJECT_ROOT / "steps" / "05_train_naive_bayes.py"),
 ]
 
